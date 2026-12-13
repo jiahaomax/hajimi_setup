@@ -1,0 +1,2 @@
+# hajimi
+hajimi is beautiful.
