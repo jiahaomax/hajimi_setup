@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "repository": "jiahaomax/hajimi_setup",
+  "revision": "b520e53d706956269b703740fe90f12c2ac3c880",
+  "themes": [
+    {
+      "type": "file",
+      "name": "Hajimi-capybara-1.0.0.hajimitheme",
+      "size": 5530990,
+      "sha": "a05c71ae92d7d0d4e2f262adb6ad90374038b641",
+      "title": "水豚泡汤",
+      "sha256": "36a00766073a49b000a1265778aa11dd50510b1fd836f1f1847e0e01e80d9716",
+      "thumbnailSha256": "cca85f7526cb95f2f4e44aaf6c14c5a97d7417dce2e62ad5cc8b8934076f9b00"
+    },
+    {
+      "type": "file",
+      "name": "Hajimi-maodie-1.0.0.hajimitheme",
+      "size": 10640650,
+      "sha": "54cb2a31686c43f69a58eb0ba243e0264817f418",
+      "title": "耄耋主题",
+      "sha256": "4f59a6dcbc54d0906f4ae1d7442897959c685a113dff4d275c0ed2d125ebb81f",
+      "thumbnailSha256": "cade963b0dd7ade2339d8789009e8b06f47faae8e024bda10c270d116ab4d8f0"
+    },
+    {
+      "type": "file",
+      "name": "Hajimi-moon-1.0.0.hajimitheme",
+      "size": 5163016,
+      "sha": "e0694fd8625d39e5d3422b8705f70dd09b6bb642",
+      "title": "团子月台",
+      "sha256": "ac45641287d4d82c399e3bdf4bae9f68d1809c76cbdf48a40984aaa5f68e358d",
+      "thumbnailSha256": "2c9b284b50498c879095969e34d56b9fa2173cfb9fbbb44c43edc8e0aa38c389"
+    },
+    {
+      "type": "file",
+      "name": "Hajimi-naiwa-1.0.0.hajimitheme",
+      "size": 5075647,
+      "sha": "d4c9781e793cf4f7b10adcb7e060c31408d66515",
+      "title": "奶蛙汽水铺",
+      "sha256": "9c6f2cef98c55e903db4587da47aa38fd9288034e25a368c661d7b0b0c11b82a",
+      "thumbnailSha256": "b41e60b4e119a0fe48adcbfaefc994ac8468c2bbcc5a2d835dc4ffd30134d1a7"
+    }
+  ]
+}
