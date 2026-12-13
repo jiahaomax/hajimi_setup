@@ -4,7 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'themes/*.[hH][aA][jJ][iI][mM][iI][tT][hH][eE][mM][eE]'
+      - 'themes/**'
+      - '!themes/catalog.json'
+      - '!themes/*/thumbnail.jpg'
       - '.github/scripts/Build-ThemeCatalog.ps1'
       - '.github/workflows/theme-catalog.yml'
   workflow_dispatch:
@@ -32,9 +34,8 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           ./.github/scripts/Build-ThemeCatalog.ps1
           git add -- themes/catalog.json
-          if ((Test-Path -LiteralPath 'themes/previews') -and
-              ((Get-ChildItem -LiteralPath 'themes/previews' -File) -or (git ls-files -- themes/previews))) {
-            git add -A -- themes/previews
+          foreach ($item in (Get-Content -Raw -LiteralPath themes/catalog.json | ConvertFrom-Json).themes) {
+            git --literal-pathspecs add -- "themes/$($item.folder)/thumbnail.jpg"
           }
           if (!(git diff --cached --name-only)) { exit 0 }
           git config user.name "JiahaoLiu"

@@ -7,14 +7,13 @@ $commit = git rev-parse HEAD
 if ($commit -cnotmatch '^[0-9a-f]{40}$') { throw 'Missing source commit' }
 $official = @{maodie='耄耋主题'; naiwa='奶蛙汽水铺'; capybara='水豚泡汤'; moon='团子月台'}
 $themes = Join-Path (Get-Location).Path 'themes'
-$previews = Join-Path $themes 'previews'
 $catalog = Join-Path $themes 'catalog.json'
-foreach ($path in @($themes, $previews, $catalog)) {
+foreach ($path in @($themes, $catalog)) {
     if ((Test-Path -LiteralPath $path) -and ((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         throw 'Unexpected link in theme directory'
     }
 }
-[void][IO.Directory]::CreateDirectory($previews)
+[void][IO.Directory]::CreateDirectory($themes)
 
 function Read-ThemeMember($archive, [string]$name, [int]$limit) {
     $entry = $archive.GetEntry($name)
@@ -54,12 +53,30 @@ function New-ThemeThumbnail([byte[]]$jpeg) {
     }
 }
 
-$files = @(Get-ChildItem -LiteralPath $themes -File -Force -Filter '*.hajimitheme' | Sort-Object Name)
-if ($files.Count -gt 1000) { throw 'Too many themes' }
-$records = @(foreach ($file in $files) {
-    if ($file.Length -le 0 -or $file.Length -gt 24MB -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-        throw 'Invalid theme file'
+function Test-ThemePath([string]$name) {
+    if ($name -notmatch '^[\p{L}\p{N}_-][\p{L}\p{N}_. -]{0,119}$' -or $name.EndsWith('.') -or $name.EndsWith(' ')) {
+        throw 'Invalid folder or illustration name'
     }
+}
+function Assert-PlainFile($item, [long]$limit) {
+    if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Length -gt $limit -or $item.Length -lt 1) {
+        throw 'Unexpected file size or link'
+    }
+}
+
+$old = if (Test-Path -LiteralPath $catalog) { Get-Content -Raw -LiteralPath $catalog | ConvertFrom-Json -Depth 8 }
+$changed = [long](git show -s --format=%ct HEAD)
+$folders = @(Get-ChildItem -LiteralPath $themes -Directory | Sort-Object Name)
+if ($folders.Count -gt 1000) { throw 'Too many themes' }
+if (Get-ChildItem -LiteralPath $themes -File -Filter '*.hajimitheme') { throw 'Use themes/<folder>/<file>.hajimitheme' }
+$records = @(foreach ($folder in $folders) {
+    if ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Unexpected theme link' }
+    Test-ThemePath $folder.Name
+    $files = @(Get-ChildItem -LiteralPath $folder.FullName -File -Filter '*.hajimitheme')
+    if (!$files.Count) { continue }
+    if ($files.Count -ne 1) { throw 'Only one package per theme folder is supported' }
+    $file = $files[0]
+    Assert-PlainFile $file 24MB
     $archive = [IO.Compression.ZipFile]::OpenRead($file.FullName)
     try {
         if ($archive.Entries.Count -notin 5,7) { throw 'Invalid theme package' }
@@ -77,35 +94,55 @@ $records = @(foreach ($file in $files) {
         $picture = New-ThemeThumbnail (Read-ThemeMember $archive 'day.jpg' 8MB)
     } finally { $archive.Dispose() }
     $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($picture)).ToLowerInvariant()
-    $target = Join-Path $previews "$digest.jpg"
+    $target = Join-Path $folder.FullName 'thumbnail.jpg'
     if ((Test-Path -LiteralPath $target) -and ((Get-Item -LiteralPath $target -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         throw 'Unexpected thumbnail link'
     }
     [IO.File]::WriteAllBytes($target, $picture)
     $blob = git hash-object --no-filters -- $file.FullName
-    if ($blob -cnotmatch '^[0-9a-f]{40}$' -or $blob -cne (git rev-parse "HEAD:themes/$($file.Name)")) { throw 'Commit the package before publishing' }
-    [ordered]@{
-        type='file'; name=$file.Name; size=$file.Length; sha=$blob; title=$title
-        sha256=(Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant()
-        thumbnailSha256=$digest
+    if ($blob -cnotmatch '^[0-9a-f]{40}$' -or $blob -cne (git rev-parse "HEAD:themes/$($folder.Name)/$($file.Name)")) { throw 'Commit the package before publishing' }
+    $author = '未署名'
+    $copy = [Collections.Generic.List[string]]::new()
+    $readme = Join-Path $folder.FullName 'README.md'
+    if (Test-Path -LiteralPath $readme) {
+        Assert-PlainFile (Get-Item -LiteralPath $readme) 64KB
+        foreach ($line in (Get-Content -LiteralPath $readme -Encoding utf8)) {
+            $s = $line.Trim()
+            if ($s -match '^(?:开发者|作者|author)\s*[:：]\s*(.+)$') { $author = $Matches[1].Trim(); continue }
+            if ($s -and !$s.StartsWith('#') -and !$s.StartsWith('![')) { $copy.Add($s) }
+        }
     }
+    $description = $copy -join [char]10
+    if ($author.Length -gt 60 -or $description.Length -gt 1200 -or ($author + ($copy -join '')) -match '[\p{Cc}\u202a-\u202e\u2066-\u2069]') {
+        throw 'Invalid README text. Developer 60 characters, body 1200 characters maximum.'
+    }
+    $images = Join-Path $folder.FullName 'images'
+    $gallery = @(if (Test-Path -LiteralPath $images) {
+        if ((Get-Item -LiteralPath $images -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Unexpected images link' }
+        foreach ($photo in Get-ChildItem -LiteralPath $images -File | Sort-Object Name) {
+            if ($photo.Extension -cnotin '.jpg','.jpeg','.png') { continue }
+            Test-ThemePath $photo.Name
+            Assert-PlainFile $photo 4MB
+            [ordered]@{name=$photo.Name;size=$photo.Length;sha256=(Get-FileHash -LiteralPath $photo.FullName).Hash.ToLowerInvariant()}
+        }
+    })
+    if ($gallery.Count -gt 6) { throw 'Up to six author images per theme' }
+    $entry = [ordered]@{
+        type='file'; folder=$folder.Name; name=$file.Name; size=$file.Length; sha=$blob; title=$title
+        sha256=(Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant()
+        thumbnailSha256=$digest; author=$author; description=$description; images=$gallery
+    }
+    $previous = $old.themes | Where-Object folder -CEQ $folder.Name | Select-Object -First 1
+    $entry.updatedAt = if ($previous) { $previous.updatedAt } else { $changed }
+    if (($entry | ConvertTo-Json -Depth 6 -Compress) -cne ($previous | ConvertTo-Json -Depth 6 -Compress)) { $entry.updatedAt = $changed }
+    $entry
 })
 $revision = $commit
-if (Test-Path -LiteralPath $catalog) {
-    $old = Get-Content -LiteralPath $catalog -Raw | ConvertFrom-Json -Depth 8
-    if ($old.revision -cmatch '^[0-9a-f]{40}$' -and
-        (ConvertTo-Json -InputObject $records -Depth 5 -Compress) -ceq (ConvertTo-Json -InputObject $old.themes -Depth 5 -Compress)) {
-        $revision = $old.revision
-    }
-    foreach ($prior in $old.themes) {
-        $hash = [string]$prior.thumbnailSha256
-        if ($hash -cnotmatch '^[0-9a-f]{64}$' -or $records.thumbnailSha256 -contains $hash) { continue }
-        $stale = Join-Path $previews "$hash.jpg"
-        if ((Test-Path -LiteralPath $stale -PathType Leaf) -and
-            !((Get-Item -LiteralPath $stale -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -and
-            (Get-FileHash -LiteralPath $stale).Hash -eq $hash) { Remove-Item -LiteralPath $stale }
-    }
+if ($old.format -eq 2 -and $old.revision -cmatch '^[0-9a-f]{40}$' -and
+    (ConvertTo-Json -InputObject $records -Depth 6 -Compress) -ceq (ConvertTo-Json -InputObject $old.themes -Depth 6 -Compress)) {
+    $revision = $old.revision
 }
-[ordered]@{format=1;repository=$repo;revision=$revision;themes=$records} |
-    ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $catalog -Encoding utf8NoBOM
-Write-Host ("Generated {0} theme previews" -f $records.Count)
+$data = [ordered]@{format=2;repository=$repo;revision=$revision;themes=$records} | ConvertTo-Json -Depth 7
+if ([Text.Encoding]::UTF8.GetByteCount($data) -gt 3MB-16) { throw 'Catalog exceeds 3 MiB' }
+$data | Set-Content -LiteralPath $catalog -Encoding utf8NoBOM
+Write-Host ("Published metadata for {0} themes" -f $records.Count)
