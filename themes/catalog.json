@@ -1,43 +1,127 @@
 {
-  "format": 1,
+  "format": 2,
   "repository": "jiahaomax/hajimi_setup",
-  "revision": "b520e53d706956269b703740fe90f12c2ac3c880",
+  "revision": "037420aa592d755910dfcfd869e5ab7d1587fce3",
   "themes": [
     {
       "type": "file",
+      "folder": "capybara",
       "name": "Hajimi-capybara-1.0.0.hajimitheme",
       "size": 5530990,
       "sha": "a05c71ae92d7d0d4e2f262adb6ad90374038b641",
       "title": "水豚泡汤",
       "sha256": "36a00766073a49b000a1265778aa11dd50510b1fd836f1f1847e0e01e80d9716",
-      "thumbnailSha256": "cca85f7526cb95f2f4e44aaf6c14c5a97d7417dce2e62ad5cc8b8934076f9b00"
+      "thumbnailSha256": "cca85f7526cb95f2f4e44aaf6c14c5a97d7417dce2e62ad5cc8b8934076f9b00",
+      "author": "jiahaomax",
+      "description": "水豚顶着一颗柚子泡在露天温泉里。白天能看见山间的雾气，夜里水面映出月亮和一盏木灯。\n浅青的侧栏配松绿色按钮，水豚和木桶留在首页一角。夜间色调转为深青。",
+      "images": [
+        {
+          "name": "01-home.png",
+          "size": 478765,
+          "sha256": "59556479efd49335068464aab2ca9e41a90c9db01707dae287d1eb1df7a96546"
+        },
+        {
+          "name": "02-day.jpg",
+          "size": 541755,
+          "sha256": "a6d3cf3b6ad9316be001472c7779d72e280b44ff7b24c9c350e3c4686de19ec4"
+        },
+        {
+          "name": "03-night.jpg",
+          "size": 516236,
+          "sha256": "c61b95285d087603adb698668bbd78ae91d912bf671050bfd04c27224584adae"
+        }
+      ],
+      "updatedAt": 1797178654
     },
     {
       "type": "file",
+      "folder": "maodie",
       "name": "Hajimi-maodie-1.0.0.hajimitheme",
       "size": 10640650,
       "sha": "54cb2a31686c43f69a58eb0ba243e0264817f418",
       "title": "耄耋主题",
       "sha256": "4f59a6dcbc54d0906f4ae1d7442897959c685a113dff4d275c0ed2d125ebb81f",
-      "thumbnailSha256": "cade963b0dd7ade2339d8789009e8b06f47faae8e024bda10c270d116ab4d8f0"
+      "thumbnailSha256": "cade963b0dd7ade2339d8789009e8b06f47faae8e024bda10c270d116ab4d8f0",
+      "author": "jiahaomax",
+      "description": "橘猫守着晒台收发室，白天趴在路由器旁晒太阳，晚上挪到台灯边。首页有收雨站、网线卷绕科和路由防雨部三枚邮票。\n米白和墨绿搭配导航小图标，夜间换成深棕与暖黄。可以在外观设置里调整装饰密度。",
+      "images": [
+        {
+          "name": "01-home.png",
+          "size": 257350,
+          "sha256": "acae65a202c1d1adf218c51a280c60b5e409dc9630fb4d02171be48280cb87b5"
+        },
+        {
+          "name": "02-day.jpg",
+          "size": 628339,
+          "sha256": "099586a80cb624bb4819060fdd9719f8efb43483ea7e3e531723deea350226c6"
+        },
+        {
+          "name": "03-night.jpg",
+          "size": 585451,
+          "sha256": "eee14fb79a40d33e7503c565e3ddd04c7d950de2372416030ef4d80dd1cb6005"
+        }
+      ],
+      "updatedAt": 1797178654
     },
     {
       "type": "file",
+      "folder": "moon",
       "name": "Hajimi-moon-1.0.0.hajimitheme",
       "size": 5163016,
       "sha": "e0694fd8625d39e5d3422b8705f70dd09b6bb642",
       "title": "团子月台",
       "sha256": "ac45641287d4d82c399e3bdf4bae9f68d1809c76cbdf48a40984aaa5f68e358d",
-      "thumbnailSha256": "2c9b284b50498c879095969e34d56b9fa2173cfb9fbbb44c43edc8e0aa38c389"
+      "thumbnailSha256": "2c9b284b50498c879095969e34d56b9fa2173cfb9fbbb44c43edc8e0aa38c389",
+      "author": "jiahaomax",
+      "description": "戴围巾的团子在山间小站等车。日落时月台铺着淡紫色的光，夜里远山沉进蓝色，站灯亮了起来。\n浅紫色的侧栏配深紫按钮，首页可以看到站牌、长椅和伸向山谷的轨道。",
+      "images": [
+        {
+          "name": "01-home.png",
+          "size": 458782,
+          "sha256": "abc94a51320d5bc650b496af27074ff85c4f6274bfdffdefdf10277b0a208ed3"
+        },
+        {
+          "name": "02-day.jpg",
+          "size": 534747,
+          "sha256": "addc58e3f31a143b3bbea4ffc02f84ee518561ed48753955c78bbbaa8ca50c25"
+        },
+        {
+          "name": "03-night.jpg",
+          "size": 531698,
+          "sha256": "38b25031657222662fadc6b1982ae2b545d9279673cec5773ae9990c8c13e2de"
+        }
+      ],
+      "updatedAt": 1797178654
     },
     {
       "type": "file",
+      "folder": "naiwa",
       "name": "Hajimi-naiwa-1.0.0.hajimitheme",
       "size": 5075647,
       "sha": "d4c9781e793cf4f7b10adcb7e060c31408d66515",
       "title": "奶蛙汽水铺",
       "sha256": "9c6f2cef98c55e903db4587da47aa38fd9288034e25a368c661d7b0b0c11b82a",
-      "thumbnailSha256": "b41e60b4e119a0fe48adcbfaefc994ac8468c2bbcc5a2d835dc4ffd30134d1a7"
+      "thumbnailSha256": "b41e60b4e119a0fe48adcbfaefc994ac8468c2bbcc5a2d835dc4ffd30134d1a7",
+      "author": "jiahaomax",
+      "description": "一杯柠檬汽水放在窗边，奶蛙正从遮阳棚下探出头来。白天的铺子是明亮的柠檬黄，夜间只留柜台上的暖灯。\n侧栏用浅黄绿，主要按钮用深橄榄绿。首页和侧栏都能找到奶蛙与汽水杯。",
+      "images": [
+        {
+          "name": "01-home.png",
+          "size": 458994,
+          "sha256": "0e94f90fd67af41bbeaced2c57c8d34d923bfedb35282864154a6f213027ac04"
+        },
+        {
+          "name": "02-day.jpg",
+          "size": 476116,
+          "sha256": "e57c2a3a87fed37e30d66316d10a3ef4c2ecde8e23d668473201ec1d0cf8f9f8"
+        },
+        {
+          "name": "03-night.jpg",
+          "size": 469964,
+          "sha256": "092ba1f22c7469caf0d254ae5ec2cfc646716fe30282be5c1927df86f38da0ae"
+        }
+      ],
+      "updatedAt": 1797178654
     }
   ]
 }
