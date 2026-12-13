@@ -1,0 +1,44 @@
+name: 更新主题目录和缩略图
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'themes/*.[hH][aA][jJ][iI][mM][iI][tT][hH][eE][mM][eE]'
+      - '.github/scripts/Build-ThemeCatalog.ps1'
+      - '.github/workflows/theme-catalog.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: theme-catalog-main
+  cancel-in-progress: false
+
+jobs:
+  catalog:
+    if: github.repository == 'jiahaomax/hajimi_setup' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: 读取主题包中的日间图并更新公开目录
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          ./.github/scripts/Build-ThemeCatalog.ps1
+          git add -- themes/catalog.json
+          if ((Test-Path -LiteralPath 'themes/previews') -and
+              ((Get-ChildItem -LiteralPath 'themes/previews' -File) -or (git ls-files -- themes/previews))) {
+            git add -A -- themes/previews
+          }
+          if (!(git diff --cached --name-only)) { exit 0 }
+          git config user.name "JiahaoLiu"
+          git config user.email "78532162+jiahaomax@users.noreply.github.com"
+          git commit -m "同步公开主题目录和缩略图"
+          git log -1 --format=full
+          git push origin HEAD:main
